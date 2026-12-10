@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="dark" data-sidebar-size="lg" data-sidebar-image="none" data-preloader="disable">
+
+<head>
+  <meta charset="utf-8" />
+  <title><%-title%> | Kyora IQ - Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta content="Premium Multipurpose Admin & Dashboard Template" name="description" />
+  <meta content="Themesbrand" name="author" />
+  <meta name="csrf-token" content="<%= locals?.csrfToken %>" />
+  <!-- App favicon -->
+  <link rel="shortcut icon" href="/assets/images/favicon.ico" />
+  <!-- Sweet Alert css-->
+  <link href="/assets/libs/sweetalert2/sweetalert2.min.css" rel="stylesheet" type="text/css" /> <%- HeaderCss %> <%-
+      include ('../partials/head-css.ejs') %>
+</head>
+
+<body>
+  <div id="layout-wrapper">
+    <%- include('../partials/toast.ejs') %> <%- include ('../partials/topbar')%> <%- include ('../partials/sidebar') %>
+    <div class="main-content overflow-hidden">
+      <div class="page-content">
+        <div class="container-fluid">
+          <%- include('../partials/page-title', { page_title: title, folder: folder, path: path }) %> <%- body%>
+        </div>
+        <!-- container-fluid -->
+      </div>
+      <!-- End Page-content -->
+    </div>
+    <%- include ('../partials/footer') %>
+    <!-- end main content-->
+  </div>
+  <!-- END layout-wrapper -->
+  <%- include ('../partials/vendor-scripts') %> <%- FooterJs %> <%- include('../modals/delete-modal.ejs') %>
+</body>
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script src="/assets/js/plugins.js"></script>
+<!-- Sweet Alerts js -->
+<script src="/assets/libs/sweetalert2/sweetalert2.min.js"></script>
+
+<!-- Sweet alert init js-->
+<script src="/assets/js/pages/sweetalerts.init.js"></script>
+<script src="/assets/js/app.js"></script>
+
+</html>

@@ -1,0 +1,192 @@
+<%- contentFor('HeaderCss') %>
+
+<%- contentFor('body') %>
+
+<div class="row justify-content-center">
+  <div class="col-xxl-9">
+    <div class="card" id="demo">
+      <div class="card-header border-bottom-dashed p-4">
+        <div class="d-flex align-items-center">
+          <div class="flex-grow-1">
+            <div class="mt-sm-0 mt-3">
+              <h4 class="text-uppercase fw-bold mb-1">Booking Detail</h4>
+              <p class="text-muted mb-0">ID: <span class="fw-medium">
+                  <%= booking.bookingId %>
+                </span></p>
+            </div>
+          </div>
+          <div class="flex-shrink-0">
+            <div class="d-flex gap-2">
+              <a href="/admin/bookings" class="btn btn-light"><i class="ri-arrow-left-line align-bottom me-1"></i> Back</a>
+              <!-- <button class="btn btn-primary"><i class="ri-edit-2-line align-bottom me-1"></i> Update Booking</button> -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body p-4 border-bottom border-bottom-dashed">
+        <div class="row g-3">
+          <div class="col-lg-3 col-6">
+            <p class="text-muted mb-2 text-uppercase fw-semibold fs-12">Client Name</p>
+            <h5 class="fs-14 mb-0">
+              <%= booking.user.name %>
+            </h5>
+          </div>
+          <div class="col-lg-3 col-6">
+            <p class="text-muted mb-2 text-uppercase fw-semibold fs-12">Consultant Name</p>
+            <h5 class="fs-14 mb-0">
+              <%= booking?.consultant?.user?.name %>
+            </h5>
+          </div>
+          <div class="col-lg-3 col-6">
+            <p class="text-muted mb-2 text-uppercase fw-semibold fs-12">Category</p>
+            <span class="badge bg-info-subtle text-info fs-11">
+              <%= booking.category.name %>
+            </span>
+          </div>
+          <div class="col-lg-3 col-6">
+            <p class="text-muted mb-2 text-uppercase fw-semibold fs-12">Current Status</p>
+            <div class="col-lg-3 col-6">
+              <% const statusClass={ pending: 'warning' , confirmed: 'success' , active: 'info' ,
+                                        completed: 'secondary' , canceled: 'danger' , }; const
+                                        color=statusClass[booking.status] || 'secondary' ; %>
+
+              <span class="badge rounded-pill bg-<%= color %>-subtle text-<%= color %>">
+                <%= booking.status.toUpperCase() %>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body p-4">
+        <div class="table-responsive">
+          <table class="table table-borderless text-center align-middle mb-0">
+            <thead class="content-light text-muted">
+              <tr class="table-light">
+                <th scope="col" style="width: 50px;">#</th>
+                <th scope="col" class="text-start">Service Description</th>
+                <th scope="col">Booking Date</th>
+                <th scope="col">Hours</th>
+                <th scope="col">Rate/Hour</th>
+                <th scope="col" class="text-end">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">01</th>
+                <td class="text-start">
+                  <span class="fw-medium">Consultation Session</span>
+                  <p class="text-muted mb-0">Category: <%= booking.category.name %>
+                  </p>
+                </td>
+                <td class="text-center">
+                  <div class="d-flex align-items-center justify-content-center">
+                    <div class="text-center">
+                      <span class="fw-medium text-nowrap">
+                        <%= new
+                                                            Date(booking.payment.createdAt).toLocaleDateString('en-GB',
+                                                            { day: '2-digit' , month: 'short' , year: 'numeric' }) %>
+                      </span>
+                      <br>
+                      <small class="text-muted text-uppercase">
+                        <%= new
+                                                            Date(booking.payment.createdAt).toLocaleTimeString('en-US',
+                                                            { hour: '2-digit' , minute: '2-digit' , hour12: true }) %>
+                      </small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <%= booking.hoursBooked %>
+                </td>
+                <td>$<%= booking.rateAtBooking %>
+                </td>
+                <td>$<%= booking?.finalAmount %>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+    
+        <div class="border-top border-top-dashed mt-2">
+          <div class="row justify-content-end">
+            <div class="col-sm-6 col-lg-4">
+              <table class="table table-borderless table-sm mb-0 mt-2">
+                <tbody>
+                  <tr>
+                    <td class="text-muted">Sub Total</td>
+                    <td class="text-end">$<%= booking?.totalAmount %>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted">Platform Fee(<%=
+                                                            booking.clientPlatformFeePercentage %> %)
+                    </td>
+                    <td class="text-end">$<%= booking?.platformFee.toFixed(2) %>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted">
+                      Estimated Tax (<%= booking.taxPercentage %>%)
+                    </td>
+
+                    <td class="text-end">
+                      $<%= booking?.taxAmount %>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="text-muted">Discount</td>
+                    <td class="text-end text-danger">-$<%= booking?.discountAmount?.toFixed(2) %>
+                    </td>
+                  </tr>
+                  <tr class="border-top border-top-dashed">
+                    <th scope="row" class="fs-15">Grand Total</th>
+                    <th class="text-end fs-15 text-primary">$<%= booking?.finalAmount?.toFixed(2) %>
+                    </th>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <% let alertClass='alert-info' ; let noteIcon='ri-information-line' ; let
+                                    noteTitle='NOTES:' ; let noteMessage='' ; // Normalize status for comparison const
+                                    currentStatus=(booking.status || 'pending' ).toLowerCase(); switch(currentStatus) {
+                                    case 'pending' : alertClass='alert-warning' ; noteIcon='ri-timer-line' ;
+                                    noteMessage='This booking is awaiting confirmation from the consultant. Please monitor for timely response.'
+                                    ; break; case 'confirmed' : alertClass='alert-info' ;
+                                    noteIcon='ri-checkbox-circle-line' ;
+                                    noteMessage='Booking has been confirmed. The consultant and client are expected to meet at the scheduled time.'
+                                    ; break; case 'in progress' : alertClass='alert-primary' ;
+                                    noteIcon='ri-loader-4-line' ;
+                                    noteMessage='The session is currently active. Ensure the platform connection remains stable.'
+                                    ; break; case 'completed' : alertClass='alert-success' ;
+                                    noteIcon='ri-shield-check-line' ;
+                                    noteMessage='This session has been finalized. Funds are processed and records are archived.'
+                                    ; break; case 'cancelled' : alertClass='alert-danger' ;
+                                    noteIcon='ri-close-circle-line' ;
+                                    noteMessage='This booking was cancelled. Check the logs for the cancellation reason or refund status.'
+                                    ; break; default:
+                                    noteMessage='Standard booking record. No immediate action required.' ; } %>
+
+          <div class="alert <%= alertClass %> alert-dismissible fade show mb-0" role="alert">
+            <div class="d-flex align-items-center">
+              <i class="<%= noteIcon %> fs-18 me-2"></i>
+              <div>
+                <span class="fw-semibold">
+                  <%= noteTitle %>
+                </span>
+                <%= noteMessage %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- contentFor('FooterJs') %>

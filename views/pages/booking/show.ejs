@@ -1,0 +1,516 @@
+<%- contentFor('HeaderCss') %>
+
+<!-- swiper css -->
+<link rel="stylesheet" href="/assets/libs/swiper/swiper-bundle.min.css">
+<!--Swiper slider css-->
+<link href="/assets/libs/swiper/swiper-bundle.min.css" rel="stylesheet" type="text/css" />
+
+<%- contentFor('body') %>
+<a type="button" class="mb-1 btn btn-success" href="/order"><i class="ri-arrow-left-line"></i>Back </a>
+
+<div class="row">
+  <div class="col-xl-9">
+    <div class="card">
+      <div class="card-header">
+        <div class="d-flex align-items-center">
+          <h5 class="card-title flex-grow-1 mb-0">Order <%= order.id %>
+          </h5>
+          <div class="flex-shrink-0">
+            <a href="/order/<%- order.id %>/invoice" class="btn btn-success btn-sm"><i class="ri-download-2-fill align-middle me-1"></i> Invoice</a>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive table-card">
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="card">
+                <div class="card-body">
+                  <div class="row gx-lg-5">
+                    <div class="col-xl-4 col-md-8 mx-auto">
+                      <div class="product-img-slider sticky-side-div">
+                        <div class="swiper product-thumbnail-slider p-2 rounded bg-light">
+                          <div class="swiper-wrapper">
+                            <% order.car?.images?.forEach((img)=> { %>
+                            <div class="swiper-slide">
+                              <img src="/cars/<%= img %>" alt="" class="img-fluid d-block" />
+                            </div>
+                            <% }) %>
+
+                          </div>
+                          <div class="swiper-button-next"></div>
+                          <div class="swiper-button-prev"></div>
+                        </div>
+                        <!-- end swiper thumbnail slide -->
+                        <div class="swiper product-nav-slider mt-2">
+                          <div class="swiper-wrapper">
+                            <% order.car?.images?.forEach((img)=> { %>
+                            <div class="swiper-slide">
+                              <div class="nav-slide-item">
+                                <img src="/cars/<%= img %>" alt="" class="img-fluid d-block" />
+                              </div>
+                            </div>
+                            <% }) %>
+                          </div>
+                        </div>
+                        <!-- end swiper nav slide -->
+                      </div>
+                    </div>
+                    <!-- end col -->
+
+
+
+
+                    <div class="col-xl-8">
+                      <div class="mt-xl-0 mt-5">
+
+                        <!-- Order details -->
+                        <h4 style="margin-top: 40px;"><u>Order Details</u></h4>
+
+                        <table class="table table-borderless mb-0">
+                          <tbody>
+                            <tr>
+                              <td>Checkin :</td>
+                              <td class="text-end">
+                                <%= order.checkin %>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>Checkout :</td>
+                              <td class="text-end">
+                                <%= order.checkout %>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>Calculated Hours :</td>
+                              <% const diffMs=new Date(order.checkout) - new Date(order.checkin); if(diffMs < 0)
+                                    diffMs *=-1; const totalHours=Math.floor(diffMs / (1000 * 60 * 60)); const
+                                    days=Math.floor(totalHours / 24); const hours=totalHours % 24; %>
+                              <td class="text-end">
+                                <%= days ? `${days}d ${hours}h` : `${hours}h` %>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>Rate Per Hour : </td>
+                              <td class="text-end">
+                                <%= order.car.ratePerHour %>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>Sub Total :</td>
+                              <td class="text-end">
+                                <%= order.amount %>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>Discount <span class="text-muted">
+                                  <%= order.coupon %>
+                                </span> : :</td>
+                              <td class="text-end">
+                                <%= order.discount ?? 0.0 %>
+                              </td>
+                            </tr>
+
+                            <tr>
+                              <td>Estimated Tax :</td>
+                              <td class="text-end">
+                                <%= order.tax ?? 0.0 %>
+                              </td>
+                            </tr>
+                            <tr class="border-top border-top-dashed">
+                              <th scope="row">Total (INR) :</th>
+                              <th class="text-end">
+                                <%= order.amount %>
+                              </th>
+                            </tr>
+                          </tbody>
+                        </table>
+
+
+                        <!-- Car Details -->
+                        <div class="d-flex">
+                          <div class="flex-grow-1">
+                            <h4 style="margin-top: 30px;"><u>Car Details</u></h4>
+                            <div class="hstack gap-3 flex-wrap">
+                              <div><a href="#" class="text-primary d-block">Car ID : <%= order.car.id %></a></div>
+                              <div class="vr"></div>
+                              <div class="text-muted">Car No : <span class="text-body fw-medium">
+                                  <%= order.car.carNo %>
+                                </span></div>
+                              <div class="vr"></div>
+                              <div class="text-muted">Model : <span class="text-body fw-medium">
+                                  <%= order.car.model %>
+                                </span></div>
+                              <div class="vr"></div>
+                              <div class="text-muted">Comany : <span class="text-body fw-medium">
+                                  <%= order.car.company %>
+                                </span></div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+                          <div class="text-muted fs-16">
+                            <span class="mdi mdi-star text-warning"></span>
+                            <span class="mdi mdi-star text-warning"></span>
+                            <span class="mdi mdi-star text-warning"></span>
+                            <span class="mdi mdi-star text-warning"></span>
+                            <span class="mdi mdi-star text-warning"></span>
+                          </div>
+                          <div class="text-muted">( 5.50k Customer Review )</div>
+                        </div>
+
+                        <div class="row mt-4 ">
+                          <div class="col-lg-3 col-sm-6">
+                            <div class="p-2 border border-dashed rounded">
+                              <div class="d-flex align-items-center">
+                                <div class="avatar-sm me-2">
+                                  <div class="avatar-title rounded bg-transparent text-success fs-24">
+                                    <i class="ri-money-dollar-circle-fill"></i>
+                                  </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                  <p class="text-muted mb-1">Rate per Hour :</p>
+                                  <h5 class="mb-0">
+                                    <%= order.car.ratePerHour %>
+                                  </h5>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <!-- end col -->
+                          <div class="col-lg-3 col-sm-6">
+                            <div class="p-2 border border-dashed rounded">
+                              <div class="d-flex align-items-center">
+                                <div class="avatar-sm me-2">
+                                  <div class="avatar-title rounded bg-transparent text-success fs-24">
+                                    <i class="ri-file-copy-2-fill"></i>
+                                  </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                  <p class="text-muted mb-1">Mileage :</p>
+                                  <h5 class="mb-0">
+                                    <%= order.car.mileage %>
+                                  </h5>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <!-- end col -->
+                          <div class="col-lg-3 col-sm-6">
+                            <div class="p-2 border border-dashed rounded">
+                              <div class="d-flex align-items-center">
+                                <div class="avatar-sm me-2">
+                                  <div class="avatar-title rounded bg-transparent text-success fs-24">
+                                    <i class="ri-stack-fill"></i>
+                                  </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                  <p class="text-muted mb-1">Seats :</p>
+                                  <h5 class="mb-0">
+                                    <%= order.car.seats %>
+                                  </h5>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <!-- end col -->
+                          <div class="col-lg-3 col-sm-6">
+                            <div class="p-2 border border-dashed rounded">
+                              <div class="d-flex align-items-center">
+                                <div class="avatar-sm me-2">
+                                  <div class="avatar-title rounded bg-transparent text-success fs-24">
+                                    <i class="ri-inbox-archive-fill"></i>
+                                  </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                  <p class="text-muted mb-1">Fuel Type :</p>
+                                  <h5 class="mb-0">
+                                    <%= order.car.fuelType %>
+                                  </h5>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <!-- end col -->
+                          <div class="col-lg-3 col-sm-6">
+                            <div class="p-2 border border-dashed rounded">
+                              <div class="d-flex align-items-center">
+                                <div class="avatar-sm me-2">
+                                  <div class="avatar-title rounded bg-transparent text-success fs-24">
+                                    <i class="ri-money-dollar-circle-fill"></i>
+                                  </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                  <p class="text-muted mb-1">Gear Type :</p>
+                                  <h5 class="mb-0">
+                                    <%= order.car.gearType %>
+                                  </h5>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <!-- end col -->
+                          <!-- end col -->
+                        </div>
+
+                        <div class="row">
+                          <div class="col-sm-6">
+                            <div class="mt-3">
+                              <h5 class="fs-14">Features :</h5>
+                              <ul class="list-unstyled list-group list-group-horizontal">
+                                <% order.car.features?.forEach((feature)=> { %>
+                                <li class="py-1"><i class="mdi mdi-circle-medium me-1 text-muted align-middle"></i>
+                                  <%= feature %>
+                                </li>
+                                <% }) %>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Customer details -->
+                        <h4 style="margin-top: 30px;"><u>Customer Details</u></h4>
+                        <div class="card">
+                          <div class="card-body">
+                            <ul class="list-unstyled mb-0 vstack gap-3">
+                              <li>
+                                <div class="d-flex align-items-center">
+                                  <div class="flex-shrink-0">
+                                    <img src="/profilePictures/<%= order.user?.profilePicture?? '/assets/images/users/user-dummy-img.jpg' %>" alt="" class="avatar-sm rounded">
+                                  </div>
+                                  <div class="flex-grow-1 ms-3">
+                                    <h6 class="fs-14 mb-1">
+                                      <a href="/users/<%= order?.user?.id %>"><%= order.user?.name %></a>
+                                    </h6>
+                                    <p class="text-muted mb-0"><%= order?.user?.role[0].toUpperCase() + order?.user?.role.slice(1) %></p>
+                                  </div>
+                                </div>
+                              </li>
+                              <li><i class="ri-mail-line me-2 align-middle text-muted fs-16"></i>
+                                <%= order.user?.email %>
+                              </li>
+                              <li><i class="ri-phone-line me-2 align-middle text-muted fs-16"></i>
+                                <%= order.user?.phoneNumber.toString()%>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                        <!--end card-->
+
+
+                      </div>
+                    </div>
+                    <!-- end col -->
+                  </div>
+                  <!-- end row -->
+                </div>
+                <!-- end card body -->
+              </div>
+              <!-- end card -->
+            </div>
+            <!-- end col -->
+          </div>
+          <!-- end row -->
+        </div>
+      </div>
+    </div>
+    <!--end card-->
+    <div class="card">
+      <div class="card-header">
+        <div class="d-sm-flex align-items-center">
+          <h5 class="card-title flex-grow-1 mb-0">Order Status</h5>
+          <div class="flex-shrink-0 mt-2 mt-sm-0">
+            <h4 id="status">
+              <% const map={ pending: 'bg-info-subtle text-info' , processing:'bg-secondary-subtle text-secondary',
+                    cancelled: 'bg-danger-subtle text-danger' , accepted: 'bg-primary-subtle text-primary' ,
+                    completed: 'bg-success-subtle text-success' }; %>
+
+              <% const cls=map[order.status]; %>
+
+              <% if (cls) { %>
+              <span class="badge <%= cls %>">
+                <%= order.status %>
+              </span>
+              <% } else { %>
+              <%= order.status %>
+              <% } %>
+
+            </h4>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="profile-timeline">
+          <div class="accordion accordion-flush" id="accordionFlushExample">
+            <div class="accordion-item border-0">
+              <div class="accordion-header" id="headingOne">
+                <a class="accordion-button p-2 shadow-none" data-bs-toggle="collapse" href="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                  <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 avatar-xs">
+                      <div class="avatar-title bg-success rounded-circle">
+                        <i class="ri-shopping-bag-line"></i>
+                      </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                      <h6 class="fs-15 mb-0 fw-semibold">Order Placed - <span class="fw-normal">
+                          <%= new Date(order.createdAt).toString().split('GMT')[0] %>
+                        </span>
+                      </h6>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+          <!--end accordion-->
+        </div>
+      </div>
+    </div>
+    <!--end card-->
+  </div>
+  <!--end col-->
+  <div class="col-xl-3">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0"><i class="ri-map-pin-line align-middle me-1 text-muted"></i> Pickup Address
+        </h5>
+      </div>
+      <div class="card-body">
+        <ul class="list-unstyled vstack gap-2 fs-13 mb-0">
+          <li class="fw-medium fs-14">
+            <%= order.car?.user %>
+          </li>
+          <li class="fw-medium fs-14">
+            <%= order.pickupLocation.address1 %>
+          </li>
+          <li>
+            <%= order.pickupLocation.address2 %>
+          </li>
+          <li>
+            <%= order.pickupLocation.city %>, <%= order.pickupLocation.state %> - <%= order.pickupLocation.pin %>
+          </li>
+          <li>Landmark : <%= order.pickupLocation.Landmark %>
+          </li>
+          <li>
+            <%= order.pickupLocation.mobile %>
+          </li>
+          <li>
+            <% if (order.pickupLocation.latLong) { const coords=order.pickupLocation.latLong.split(','); const
+                  lat=coords[0] ? coords[0].trim() : '' ; const lng=coords[1] ? coords[1].trim() : '' ; %>
+            <div class="map-frame">
+              <iframe src="https://maps.google.com/maps?q=<%= lat %>,<%= lng %>&z=15&output=embed" allowfullscreen loading="lazy" width="100%">
+              </iframe>
+            </div>
+            <% } %>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <!--end card-->
+
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0"><i class="ri-secure-payment-line align-bottom me-1 text-muted"></i> Payment
+          Details
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+          <div class="flex-shrink-0">
+            <p class="text-muted mb-0">Payment ID:</p>
+          </div>
+          <div class="flex-grow-1 ms-2">
+            <h6 class="mb-0">
+              <%= order.payment?.id %>
+            </h6>
+          </div>
+        </div>
+        <div class="d-flex align-items-center mb-2">
+          <div class="flex-shrink-0">
+            <p class="text-muted mb-0">Payment Method:</p>
+          </div>
+          <div class="flex-grow-1 ms-2">
+            <h6 class="mb-0">
+              <%= order.payment?.method ?? 'Online' %>
+            </h6>
+          </div>
+        </div>
+        <div class="d-flex align-items-center mb-2">
+          <div class="flex-shrink-0">
+            <p class="text-muted mb-0">Status : </p>
+          </div>
+          <div class="flex-grow-1 ms-2">
+            <h6 class="mb-0">
+              <%= order.payment?.status %>
+            </h6>
+          </div>
+        </div>
+        <div class="d-flex align-items-center mb-2">
+          <div class="flex-shrink-0">
+            <p class="text-muted mb-0">Date : </p>
+          </div>
+          <div class="flex-grow-1 ms-2">
+            <h6 class="mb-0">
+              <%= new Date(order.payment?.createdAt).toString().split('GMT')[0] %>
+            </h6>
+          </div>
+        </div>
+        <div class="d-flex align-items-center">
+          <div class="flex-shrink-0">
+            <p class="text-muted mb-0">Total Amount:</p>
+          </div>
+          <div class="flex-grow-1 ms-2">
+            <h6 class="mb-0">₹ <%= order.payment?.amount%>
+            </h6>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--end card-->
+  </div>
+  <!--end col-->
+</div>
+<!--end row-->
+<%- contentFor('FooterJs') %>
+
+
+<!-- swiper js -->
+<script src="/assets/libs/swiper/swiper-bundle.min.js"></script>
+
+<!-- profile init js -->
+<script src="/assets/js/pages/profile.init.js"></script>
+
+<!-- ecommerce product details init -->
+<script src="/assets/js/pages/ecommerce-product-details.init.js"></script>
+
+
+<script>
+  switch (order.status) {
+    case 'pendng': {
+      document.getElementById('status').innerText = `<span class="badge bg-info-subtle text-info">Pendng</span>`;
+      break;
+    }
+    case 'processing': {
+      document.getElementById('status').innerText = `<span class="badge bg-secondary-subtle text-secondary">Processing</span>`;
+      break;
+    }
+    case 'cancelled': {
+      document.getElementById('status').innerText = `<span class="badge bg-danger-subtle text-danger">Cancelled</span>`;
+      break;
+    }
+    case 'accepted': {
+      document.getElementById('status').innerText = `<span class="badge bg-primary-subtle text-primary">Accepted</span>`;
+      break;
+    }
+    case 'completed': {
+      document.getElementById('status').innerText = `<span class="badge bg-success-subtle text-success">Completed</span>`;
+      break;
+    }
+    default:
+      return;
+  }
+</script>
+
+<!-- App js -->

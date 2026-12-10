@@ -1,0 +1,61 @@
+<div class="mt-4 pt-2">
+    <div class="hstack flex-wrap gap-2">
+        <% if(toast[0]){ %>
+            <button type="button" style="display: none;" id="auto-toast" data-toast
+                data-toast-className="<%= toast[0]?.type == 'success' ? `success` : `danger` %>"
+                data-toast-text="<%= toast[0]?.message?.toString() %>" data-toast-gravity="bottom"
+                data-toast-position="right" data-toast-duration="3000" data-toast-close="close"
+                class="btn btn-light w-xs">
+            </button>
+            <% } %>
+    </div>
+</div>
+
+<!-- App js -->
+<script>
+    if (!window.__toastAutoInit) {
+        window.__toastAutoInit = true;
+        document.addEventListener("DOMContentLoaded", function () {
+            const btn = document.getElementById("auto-toast");
+            if (btn) {
+                // Setup toast handler directly since app.js may have already run
+                const toastData = {};
+                const isToastVal = btn.attributes;
+                if (isToastVal["data-toast-text"]) {
+                    toastData.text = isToastVal["data-toast-text"].value.toString();
+                }
+                if (isToastVal["data-toast-gravity"]) {
+                    toastData.gravity = isToastVal["data-toast-gravity"].value.toString();
+                }
+                if (isToastVal["data-toast-position"]) {
+                    toastData.position = isToastVal["data-toast-position"].value.toString();
+                }
+                if (isToastVal["data-toast-className"]) {
+                    toastData.className = isToastVal["data-toast-className"].value.toString();
+                }
+                if (isToastVal["data-toast-duration"]) {
+                    toastData.duration = isToastVal["data-toast-duration"].value.toString();
+                }
+                if (isToastVal["data-toast-close"]) {
+                    toastData.close = isToastVal["data-toast-close"].value.toString();
+                }
+
+                // Show the toast
+                Toastify({
+                    newWindow: true,
+                    text: toastData.text,
+                    gravity: toastData.gravity,
+                    position: toastData.position,
+                    className: "bg-" + toastData.className,
+                    stopOnFocus: true,
+                    offset: {
+                        x: 50,
+                        y: 10
+                    },
+                    duration: toastData.duration,
+                    close: toastData.close == "close" ? true : false,
+                }).showToast();
+            }
+        });
+    }
+</script>

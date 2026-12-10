@@ -1,0 +1,158 @@
+<%- contentFor('HeaderCss') %>
+
+<%- contentFor('body') %>
+
+<div class="row project-wrapper">
+  <div class="col-xxl-12">
+    <div class="row">
+      <a href="/admin/users/pending-verifications?filter.consultant.status=pending" class="col-xl-3">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="avatar me-3" class="mb-2">
+                    <span class="badge bg-warning-subtle text-warning fs-3"><i class="mdi mdi-timer-sand mdi-26px"></i></span>
+                  </div>
+                  <h4 class="mb-0"><%= data.pendingVerifications %></h4>
+                </div>
+                <p class="mb-0">Pending verifications(consultants)</p>
+              </div>
+            </div>
+          </div><!-- end card body -->
+        </div>
+      </a><!-- end col -->
+
+      <a href="/admin/users/consultants?filter.consultant.walletAmount=$gt:0" class="col-xl-3">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="avatar me-3" class="mb-2">
+                    <span class="badge bg-warning-subtle text-danger fs-3"><i class="ri-wallet-line ri-26px"></i></span>
+                  </div>
+                  <h4 class="mb-0"><%= data.pendingPayouts %></h4>
+                </div>
+                <p class="mb-0">Pending Payouts</p>
+              </div>
+            </div>
+          </div><!-- end card body -->
+        </div>
+      </a><!-- end col -->
+
+      <a href="/admin/bookings?filter.status=$in:completed,cancelled" class="col-xl-3">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="avatar me-3" class="mb-2">
+                    <span class="badge bg-primary-subtle text-primary fs-3"><i class=" ri-calendar-check-line ri-28px"></i></i></span>
+                  </div>
+                  <h4 class="mb-0"><%= data.bookingCount %></h4>
+                </div>
+                <p class="mb-0">Bookings</p>
+              </div>
+            </div>
+          </div><!-- end card body -->
+        </div>
+      </a><!-- end col -->
+
+      <a href="/admin/disputes?filter.status=open" class="col-xl-3">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="avatar me-3" class="mb-2">
+                    <span class="badge bg-info-subtle text-info fs-3"><i class=" ri-error-warning-line ri-28px"></i></span>
+                  </div>
+                  <h4 class="mb-0"><%= data.openDisputes %></h4>
+                </div>
+                <p class="mb-1">Pending Dispute to resolve</p>
+              </div>
+            </div>
+          </div><!-- end card body -->
+        </div>
+      </a><!-- end col -->
+
+      <a href="/admin/workshops?search=upcoming" class="col-xl-3">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="avatar me-3" class="mb-2">
+                    <span class="badge bg-secondary-subtle text-secondary fs-3"><i class="ri-slideshow-2-line ri-28px"></i></span>
+                  </div>
+                  <h4 class="mb-0"><%= data.upcomingWorkShops %></h4>
+                </div>
+                <p class="mb-0">Upcoming Workshops</p>
+              </div>
+            </div>
+          </div><!-- end card body -->
+        </div>
+      </a><!-- end col -->
+
+      <a href="/admin/users/clients" class="col-xl-3">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="avatar me-3" class="mb-2">
+                    <span class="badge bg-success-subtle text-success fs-3"><i class=" ri ri-user-line ri-28px"></i></span>
+                  </div>
+                  <h4 class="mb-0"><%= data.totalClients %></h4>
+                </div>
+                <p class="mb-0">Total Clients</p>
+              </div>
+            </div>
+          </div><!-- end card body -->
+        </div>
+      </a><!-- end col -->
+
+      <a href="/admin/users/consultants?filter.consultant.status=approved" class="col-xl-3">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="avatar me-3" class="mb-2">
+                    <span class="badge text-danger bg-danger-subtle fs-3"><i class="ri  ri-user-add-line ri-28px"></i></span>
+                  </div>
+                  <h4 class="mb-0"><%= data.totalConsultants %></h4>
+                </div>
+                <p class="mb-0">Total Consultants</p>
+              </div>
+            </div>
+          </div><!-- end card body -->
+        </div>
+      </a><!-- end col -->
+
+      <div class="col-xl-3">
+        <div class="card card-animate">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <div class="avatar me-3" class="mb-2">
+                    <span class="badge bg-primary-subtle text-primary fs-3"><i class="ri  ri-money-dollar-circle-line ri-28px"></i></span>
+                  </div>
+                  <h4 class="mb-0">$<%= Number(data.platformEarnings).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></h4>
+                </div>
+                <p class="mb-0">Platform Earnings</p>
+              </div>
+            </div>
+          </div><!-- end card body -->
+        </div>
+      </div><!-- end col -->
+
+    </div><!-- end row -->
+  </div>
+</div>
+
+<%- contentFor('FooterJs') %>
+<!-- apexcharts -->
+<!-- <script src="/assets/libs/apexcharts/apexcharts.min.js"></script> -->

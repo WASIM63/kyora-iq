@@ -1,0 +1,110 @@
+<%
+  const errorBag = Array.isArray(errors) ? errors[0] : errors;
+  const oldBag = Array.isArray(old) ? old[0] : old;
+  const hasValidationErrors = !!(errorBag && Object.keys(errorBag).length);
+  const pad = (value) => String(value).padStart(2, '0');
+  const formatScheduledAt = (value) => {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  };
+%>
+
+<div id="workshop-modal" class="modal fade" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="myModalLabel">
+          <%= (typeof data !== 'undefined' && data && data.heading) ? data.heading : (isEdit ? 'Edit Workshop' : 'Create Workshop') %>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form id="workshopForm" action="<%= formAction %>" method="POST">
+        <input type="hidden" name="_csrf" value="<%= locals?.csrfToken %>">
+        <% if (isEdit) { %>
+        <input type="hidden" name="_method" value="PATCH">
+        <% } %>
+
+        <div class="modal-body">
+          <div class="row g-4">
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Workshop Topic <span class="text-danger">*</span></label>
+              <input type="text" name="topic" id="workshopTopic" class="form-control <%= errorBag?.topic ? 'is-invalid' : '' %>" placeholder="e.g. Masterclass in Web Development" value="<%= oldBag?.topic !== undefined ? oldBag.topic : (isEdit ? workshop.topic : '') %>" required>
+              <% if (errorBag?.topic) { %>
+              <p class="invalid-feedback" style="display: block;"><%= errorBag.topic %></p>
+              <% } %>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+              <textarea name="description" id="workshopDescription" rows="3" class="form-control <%= errorBag?.description ? 'is-invalid' : '' %>" placeholder="A short description of the workshop" required><%= oldBag?.description !== undefined ? oldBag.description : (isEdit ? workshop.description : '') %></textarea>
+              <% if (errorBag?.description) { %>
+              <p class="invalid-feedback" style="display: block;"><%= errorBag.description %></p>
+              <% } %>
+            </div>
+
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Scheduled Date &amp; Time <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-light"><i class="ri-calendar-event-line"></i></span>
+                <input type="text" name="scheduledAt" id="scheduledAt" class="form-control bg-light border-light <%= errorBag?.scheduledAt ? 'is-invalid' : '' %>" placeholder="Select Date & Time" data-provider="flatpickr" data-minDate="today" data-date-format="Y-m-d\\TH:i" data-enable-time required value="<%= oldBag?.scheduledAt !== undefined ? oldBag.scheduledAt : (isEdit && workshop?.scheduledAt ? formatScheduledAt(workshop.scheduledAt) : '') %>">
+              </div>
+              <% if (errorBag?.scheduledAt) { %>
+              <p class="invalid-feedback" style="display: block;"><%= errorBag.scheduledAt %></p>
+              <% } %>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Duration (minutes) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-primary-subtle border-primary-subtle text-primary"><i class="ri-time-line"></i></span>
+                <input type="number" name="durationMinutes" id="durationMinutes" class="form-control border-primary-subtle <%= errorBag?.durationMinutes ? 'is-invalid' : '' %>" placeholder="e.g. 60" min="1" step="1" required value="<%= oldBag?.durationMinutes !== undefined ? oldBag.durationMinutes : (isEdit ? workshop.durationMinutes : '') %>">
+              </div>
+              <% if (errorBag?.durationMinutes) { %>
+              <p class="invalid-feedback" style="display: block;"><%= errorBag.durationMinutes %></p>
+              <% } %>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Meeting Link <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-light"><i class="ri-links-line"></i></span>
+                <input type="url" name="meetingLink" id="meetingLink" class="form-control <%= errorBag?.meetingLink ? 'is-invalid' : '' %>" placeholder="https://meet.google.com/xxx-xxxx-xxx" value="<%= oldBag?.meetingLink !== undefined ? oldBag.meetingLink : (isEdit ? workshop.meetingLink : '') %>" required>
+              </div>
+              <% if (errorBag?.meetingLink) { %>
+              <p class="invalid-feedback" style="display: block;"><%= errorBag.meetingLink %></p>
+              <% } %>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <a href="/admin/workshops" class="btn btn-ghost-danger me-2">Discard</a>
+          <button type="submit" class="btn btn-success px-4" id="btnSubmit">
+            <i class="ri-check-double-line align-bottom me-1"></i>
+            <%= isEdit ? 'Update Workshop' : 'Confirm & Publish' %>
+          </button>
+        </div>
+      </form>
+
+    </div>
+    <!-- /.modal-content -->
+  </div>
+  <!-- /.modal-dialog -->
+</div>
+<!-- /.modal -->
+
+<% if (hasValidationErrors) { %>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var modalEl = document.getElementById('workshop-modal');
+    if (modalEl && window.bootstrap) {
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+  });
+</script>
+<% } %>

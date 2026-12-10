@@ -1,0 +1,150 @@
+<%- contentFor('HeaderCss') %>
+
+  <link href="/assets/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/assets/css/icons.min.css" rel="stylesheet" />
+  <link href="/assets/css/app.min.css" rel="stylesheet" />
+
+  <!-- swiper css -->
+  <link rel="stylesheet" href="/assets/libs/swiper/swiper-bundle.min.css" />
+
+  <%- contentFor('body') %>
+  <a type="button" class=" btn btn-success" href="/payment"><i class="ri-arrow-left-line"></i>Back </a>
+
+  <%  const paymentStatuses = { pending: "warning", processing: "secondary", cancelled: "danger", successful: "success", refundProcessing: "info", refunded: "dark" } %>
+  <% const orderStatuses = { pending: 'warning', processing: 'secondary', accepted: 'info', completed: 'success', cancelled: 'danger' }; %>
+    <div id="layout-wrapper">
+
+      <!-- Page Content -->
+      <div class="">
+        <div class="page-content">
+          <div class="container-fluid">
+
+
+            <!-- Payment Card -->
+            <div class="row">
+              <div class="col-xl-8 mx-auto">
+                <div class="card">
+                  <div class="card-header">
+                    <h5 class="card-title mb-0">Payment Summary</h5>
+                  </div>
+
+                  <div class="card-body">
+
+                    <!-- Payment Info -->
+                    <div class="table-responsive">
+                      <table class="table table-borderless mb-0">
+                        <tbody>
+                          <tr>
+                            <th scope="row">Payment ID</th>
+                            <td>
+                              <%= payment?.id %>
+                            </td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Amount</th>
+                            <td>₹ <%= payment?.amount %>
+                            </td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Status</th>
+                            <td>
+                              <span class="badge bg-<%= paymentStatuses[payment?.status] %>">
+                                <%= payment?.status %>
+                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Created At</th>
+                            <td>
+                              <%= new Date(payment?.createdAt).toLocaleString('sv-SE').replace(',', '' ) %>
+                            </td>
+                          </tr>
+                          <tr>
+                            <th scope="row">Updated At</th>
+                            <td>
+                              <%= new Date(payment?.updatedAt).toLocaleString('sv-SE').replace(',', '' ) %>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Order Details -->
+                    <h5 class="mb-3">Order Details</h5>
+
+                    <div class="table-responsive">
+                      <table class="table table-border-bordered align-middle">
+                        <thead class="table-light">
+                          <tr>
+                            <th>Order ID</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td>
+                              <%= payment?.order?.id %>
+                            </td>
+                            <td>
+                              <%= new Date(payment?.order?.checkin).toLocaleString('sv-SE').replace(',', '' ) %>
+                            </td>
+                            <td>
+                              <%= new Date(payment?.order?.checkout).toLocaleString('sv-SE').replace(',', '' ) %>
+                            </td>
+                            <td>₹ <%= payment?.order?.amount %>
+                            </td>
+                            <td>
+        
+                                <span class="badge bg-<%= orderStatuses[payment?.order?.status] %>">
+                                  <%= payment?.order?.status %>
+                                </span>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                  </div>
+
+                  <!-- Footer -->
+                  <div class="card-footer text-end">
+                    <a href="/payment" class="btn btn-light">Back</a>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+          <div class="container-fluid text-center">
+            <script>document.write(new Date().getFullYear())</script> © Your Company
+          </div>
+        </footer>
+
+      </div>
+    </div>
+
+
+
+
+    <%- contentFor('FooterJs') %>
+
+      <!-- swiper js -->
+      <script src="/assets/libs/swiper/swiper-bundle.min.js"></script>
+
+      <!-- profile init js -->
+      <script src="/assets/js/pages/profile.init.js"></script>
+      <!-- Scripts -->
+      <script src="/assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+      <script src="/assets/js/app.js"></script>
+
+      <!-- App js -->

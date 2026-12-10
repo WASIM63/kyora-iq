@@ -1,0 +1,58 @@
+<div class="card" id="reviews-card-<%= consultantId %>">
+  <div class="card-body">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h5 class="card-title mb-0">Ratings &amp; Reviews</h5>
+      <span class="badge bg-warning text-dark fs-13 reviews-rating-badge">
+        <i class="ri-star-fill align-bottom"></i>
+        <%= (typeof initialRating !=='undefined' && initialRating) ? initialRating : 0 %> / 5.0
+      </span>
+    </div>
+
+    <!-- Scrollable review list -->
+    <div class="reviews-scroll-container" style="max-height: 420px; overflow-y: auto;" data-consultant-id="<%= consultantId %>">
+      <ul class="list-unstyled mb-0 reviews-list">
+        <!-- reviews injected here by JS -->
+      </ul>
+
+      <!-- Empty state -->
+      <p class="text-muted mb-0 reviews-empty-state d-none">No Review Yet.</p>
+
+      <!-- Loading skeleton (initial load) -->
+      <div class="reviews-initial-loading text-center py-4">
+        <div class="spinner-border spinner-border-sm text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Load more -->
+    <div class="text-center mt-3 reviews-load-more-wrap d-none">
+      <button type="button" class="btn btn-soft-primary btn-sm reviews-load-more-btn">
+        <span class="btn-label">Load More</span>
+        <span class="spinner-border spinner-border-sm ms-1 d-none" role="status"></span>
+      </button>
+    </div>
+    <!--
+          Review item template (used by JS to render each row).
+          Placed INSIDE the card so `.card.querySelector('.review-item-template')` finds it.
+        -->
+    <template class="review-item-template">
+      <li class="review-item py-3 border-bottom">
+        <div class="d-flex align-items-start gap-3">
+          <img class="review-profilePicture rounded-circle avatar-xs" src="" alt="" />
+          <div class="flex-grow-1">
+            <div class="d-flex align-items-center justify-content-between">
+              <h6 class="mb-0 review-user-name"></h6>
+              <span class="badge bg-warning-subtle text-warning fs-12 review-rating">
+                <i class="ri-star-fill align-bottom"></i>
+                <span class="review-rating-value"></span>
+              </span>
+            </div>
+            <p class="text-muted fs-12 mb-1 review-date"></p>
+            <p class="mb-0 review-comment"></p>
+          </div>
+        </div>
+      </li>
+    </template>
+  </div><!-- end card body -->
+</div><!-- end card -->

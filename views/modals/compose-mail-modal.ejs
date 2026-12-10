@@ -1,0 +1,31 @@
+<div class="modal fade" id="mailModal" tabindex="-1" aria-labelledby="mailModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-light p-3">
+        <h5 class="modal-title" id="mailModalLabel">Compose Message</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="emailForm" method="POST">
+        <div class="modal-body">
+          <input type="hidden" name="_csrf" value="<%= locals?.csrfToken %>">
+          <div class="mb-3">
+            <label for="recipient-email" class="form-label">Recipient</label>
+            <input type="email" class="form-control bg-light" id="recipient-email" readonly>
+          </div>
+          <div class="mb-3">
+            <label for="email-subject" class="form-label">Subject</label>
+            <input type="text" name="subject" class="form-control" id="email-subject" placeholder="Enter subject" required>
+          </div>
+          <div class="mb-3">
+            <label for="email-body" class="form-label">Message</label>
+            <textarea class="form-control" id="email-body" name="body" rows="5" placeholder="Type your message..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost-danger" data-bs-dismiss="modal">Discard</button>
+          <button type="submit" class="btn btn-primary" id="send-btn">Send Email</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

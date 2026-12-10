@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="dark" data-sidebar-size="lg">
+
+<head>
+  <meta charset="utf-8" />
+  <title><%-title%> | Kyora IQ - Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta content="Premium Multipurpose Admin & Dashboard Template" name="description" />
+  <meta content="Themesbrand" name="author" />
+  <meta name="csrf-token" content="<%= locals?.csrfToken %>" />
+
+  <!-- App favicon -->
+  <link rel="shortcut icon" href="/assets/images/favicon.ico" />
+  <!-- <%- HeaderCss %>
+
+  <%- include ('../partials/head-css.ejs') %> -->
+</head>
+
+<body>
+  <%- body %>
+  <%- include('../partials/toast.ejs') %>
+  <%- include('../modals/delete-modal.ejs') %>
+  <%- FooterJs %>
+  <%- include ('../partials/vendor-scripts') %>
+</body>
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script src="/assets/js/plugins.js"></script>
+<script src="/assets/js/app.js"></script>
+
+</html>

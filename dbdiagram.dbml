@@ -1,0 +1,391 @@
+Enum user_role {
+  client
+  consultant
+  admin
+}
+
+Enum user_status {
+  active
+  inactive
+  blocked
+  pending_verification
+}
+
+Enum consultant_verification_status {
+  pending
+  in_review
+  approved
+  rejected
+}
+
+Enum booking_status {
+  pending
+  confirmed
+  active
+  completed
+  cancelled
+}
+
+Enum dispute_status {
+  open
+  under_review
+  approved
+  rejected
+}
+
+Enum payment_status {
+  pending
+  completed
+  refunded
+  failed
+}
+
+Enum notification_type { // 🕛
+  system
+  booking
+  chat
+  payment
+  support
+}
+
+Enum workshop_status {
+  upcoming
+  live
+  completed
+  cancelled
+}
+
+Enum subscription_status {  // 🕛
+  active
+  cancelled
+  expired
+}
+
+Enum payout_status { // 🕛
+  pending
+  paid
+}
+
+Enum journey_event_type { // 🕛
+  abandoned_cart
+  first_chat
+  inactive_reengagement
+  post_session
+}
+
+Table users {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  name varchar [not null]
+  email varchar [not null, unique]
+  phoneNumber varchar [null]
+  password varchar [not null]
+  avatar varchar [null]
+  role user_role [not null, default: 'client']
+  status user_status [not null, default: 'active']
+  isEmailVerified boolean [not null, default: false]
+  lockedUntil timestamp [null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [null]
+}
+
+Table oauth_access_tokens {
+  id serial [pk]
+  tokenId varchar [not null]
+  expiresAt timestamp [not null]
+  revoked boolean [not null, default: false]
+  userId varchar [not null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [null]
+}
+
+Table consultants {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  userId uuid [not null, unique]
+  bio text [null]
+  yearsOfExperience integer [not null]
+  rate integer [not null]
+  status consultant_verification_status [not null, default: 'pending']
+  walletAmount integer [not null, default: 0]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [null]
+}
+
+Table skills {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  name varchar [not null, unique]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [null]
+}
+
+Table services {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  name varchar [not null, unique]
+  description text [null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [null]
+}
+
+Table consultant_skills {
+  consultantId uuid [not null]
+  skillId uuid [not null]
+
+  indexes {
+    (consultantId, skillId) [pk]
+  }
+}
+
+Table consultant_services {
+  consultantId uuid [not null]
+  serviceId uuid [not null]
+
+  indexes {
+    (consultantId, serviceId) [pk]
+  }
+}
+
+Table platform_config {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  key varchar [not null, unique]
+  value varchar [not null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+}
+
+Table bookings {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  clientId uuid [not null]
+  consultantId uuid [not null]
+  serviceId uuid [not null]
+  status booking_status [not null, default: 'pending']
+  hoursBooked integer [not null]
+  rateAtBooking integer [not null]
+  platformFee integer [not null]
+  tax integer [not null, default: 0]
+  totalAmount integer [not null]
+  promoCodeId uuid [null]
+  discountAmount integer [not null, default: 0]
+  notes text [null]
+  completedAt timestamp [null]
+  cancelledAt timestamp [null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [null]
+}
+
+Table payments {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  bookingId uuid [not null]
+  stripePaymentIntentId varchar [null, unique]
+  stripeInvoiceId varchar [null]
+  amount integer [not null]
+  status payment_status [not null, default: 'pending']
+  refundAmount integer [null]
+  refundedAt timestamp [null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+}
+
+Table promo_codes {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  code varchar [not null, unique]
+  discountPercent integer [not null]
+  maxUses integer [null, default : 1]
+  timesUsed integer [not null, default: 0]
+  expiresAt timestamp [null]
+  isActive boolean [not null, default: true]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+  // cannot be deleted as it is referred in booking table
+}
+
+Table consultant_payouts { // 🕛
+  id uuid [pk, default: `uuid_generate_v4()`]
+  consultantId uuid [not null]
+  amount integer [not null]
+  status payout_status [not null, default: 'pending']
+  paidAt timestamp [null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+}
+
+Table reviews {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  bookingId uuid [not null, unique]
+  starRating integer [not null]
+  comment text [null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+}
+
+Table disputes {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  bookingId uuid [not null]
+  description text [not null]
+  status dispute_status [not null, default: 'open']
+  resolutionNote text [null]
+  resolvedAt timestamp [null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+}
+
+Table dispute_attachments {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  disputeId uuid [not null]
+  fileUrl varchar [not null]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table workshops {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  topic varchar [not null]
+  description text [null]
+  scheduledAt timestamp [not null]
+  durationMinutes integer [not null]
+  meetingLink varchar [not null]
+  status workshop_status [not null, default: 'upcoming']
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [null]
+}
+
+Table workshop_registrations {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  workshopId uuid [not null]
+  clientId uuid [not null]
+  createdAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [not null, default: `now()`]
+}
+
+Table subscriptions { // 🕛
+  id uuid [pk, default: `uuid_generate_v4()`]
+  clientId uuid [not null]
+  stripeSubscriptionId varchar [not null, unique]
+  stripeCustomerId varchar [null, unique, note: 'created on first payment']
+  status subscription_status [not null, default: 'active']
+  currentPeriodStart timestamp [not null]
+  currentPeriodEnd timestamp [not null]
+  cancelledAt timestamp [null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+}
+
+Table cart_items {
+  id uuid [pk, default: `uuid_generate_v4()`]
+  clientId uuid [not null]
+  consultantId uuid [not null]
+  serviceId uuid [not null]
+  hoursBooked integer [not null]
+  rateSnapshot integer [not null]
+  promoCodeId uuid [null]
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [not null, default: `now()`]
+}
+
+Table chat_rooms { // 🕛
+  id uuid [pk, default: `uuid_generate_v4()`]
+  bookingId uuid [not null, unique]
+  clientId uuid [not null]
+  consultantId uuid [not null]
+  isActive boolean [not null, default: true] // false after complete service 
+  createdAt timestamp [not null, default: `now()`]
+  updatedAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [null]
+}
+
+Table chat_messages { //🕛
+  id uuid [pk, default: `uuid_generate_v4()`]
+  roomId uuid [not null]
+  senderId uuid [not null]
+  message text [null]
+  fileUrl varchar [null]
+  isRead boolean [not null, default: false]
+  sentAt timestamp [not null, default: `now()`]
+  deletedAt timestamp [null]
+}
+
+Table notifications { // 🕛
+  id uuid [pk, default: `uuid_generate_v4()`]
+  userId uuid [not null]
+  type notification_type [not null]
+  title varchar [not null]
+  image_url varchar [null]
+  body text [not null]
+  isRead boolean [not null, default: false]
+  metadata jsonb [null, note: 'extra context e.g. bookingId, disputeId']
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table journey_logs { // 🕛
+  id uuid [pk, default: `uuid_generate_v4()`]
+  userId uuid [not null]
+  type journey_event_type [not null, note: 'abandoned_cart | first_chat | inactive_reengagement | post_session']
+  step varchar [not null, note: '30_min_email | 6_hour_push | 24_hour_promo etc']
+  channel varchar [not null, note: 'email | push']
+  status varchar [not null, default: 'sent', note: 'sent | failed | skipped']
+  errorMessage text [null, note: 'populated if status = failed']
+  metadata jsonb [null, note: 'cartId, bookingId, promoCode etc']
+  triggeredAt timestamp [not null, default: `now()`]
+}
+
+/////////////////////////////////////////////////////////////
+// REFERENCES
+/////////////////////////////////////////////////////////////
+
+// Consultants
+Ref: consultants.userId - users.id [delete: cascade]
+Ref: consultant_skills.consultantId > consultants.id [delete: cascade]
+Ref: consultant_skills.skillId > skills.id [delete: cascade]
+Ref: consultant_services.consultantId > consultants.id [delete: cascade]
+Ref: consultant_services.serviceId > services.id [delete: cascade]
+
+// Bookings
+Ref: bookings.clientId > users.id
+Ref: bookings.consultantId > consultants.id
+Ref: bookings.serviceId > services.id
+Ref: bookings.promoCodeId > promo_codes.id
+
+// Payments
+Ref: payments.bookingId > bookings.id
+
+// Payouts // 🕛
+Ref: consultant_payouts.consultantId > consultants.id
+
+// Reviews
+Ref: reviews.bookingId - bookings.id
+
+// Disputes
+Ref: disputes.bookingId > bookings.id
+Ref: dispute_attachments.disputeId > disputes.id [delete: cascade]
+
+// Workshops
+Ref: workshop_registrations.workshopId > workshops.id [delete: cascade]
+Ref: workshop_registrations.clientId > users.id
+
+// Subscriptions // 🕛
+Ref: subscriptions.clientId - users.id
+
+// Cart
+Ref: cart_items.clientId > users.id
+Ref: cart_items.consultantId > consultants.id
+Ref: cart_items.serviceId > services.id
+Ref: cart_items.promoCodeId > promo_codes.id
+
+// Chat // 🕛
+Ref: chat_rooms.bookingId - bookings.id
+Ref: chat_rooms.clientId > users.id
+Ref: chat_rooms.consultantId > consultants.id
+Ref: chat_messages.roomId > chat_rooms.id [delete: cascade]
+Ref: chat_messages.senderId > users.id
+
+// Notifications // 🕛
+Ref: notifications.userId > users.id [delete: cascade]
+
+// Journey_logs // 🕛
+Ref: journey_logs.userId > users.id
+ 

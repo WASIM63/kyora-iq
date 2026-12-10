@@ -1,0 +1,113 @@
+<!-- ========== App Menu ========== -->
+<div class="app-menu navbar-menu">
+  <!-- LOGO -->
+  <div class="navbar-brand-box">
+    <!-- Dark Logo-->
+    <a href="/admin/dashboard" class="logo logo-dark">
+      <span class="logo-sm">
+        <img src="/assets/images/logo-dark.png" alt="" height="40" />
+      </span>
+      <span class="logo-lg">
+        <img src="/assets/images/logo-dark.png" alt="" height="70" />
+      </span>
+    </a>
+    <!-- Light Logo-->
+    <a href="/admin/dashboard" class="logo logo-light">
+      <span class="logo-sm">
+        <img src="/assets/images/logo-light.png" alt="" height="40" />
+      </span>
+      <span class="logo-lg">
+        <img src="/assets/images/logo-light.png" alt="" height="70" />
+      </span>
+    </a>
+    <button type="button" class="btn btn-sm p-0 fs-20 header-item float-end btn-vertical-sm-hover" id="vertical-hover">
+      <i class="ri-record-circle-line"></i>
+    </button>
+  </div>
+
+  <div id="scrollbar">
+    <div class="container-fluid">
+      <div id="two-column-menu"></div>
+
+      <!-- Items should sit directly under navbar-nav as li.nav-item -->
+      <ul class="navbar-nav" id="navbar-nav">
+        <li class="menu-title"><span>Menu</span></li>
+
+        <li class="nav-item">
+          <a href="/admin/dashboard" class="nav-link menu-link">
+            <i class="mdi mdi-view-grid-outline"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/users/consultants" class="nav-link menu-link">
+            <i class="mdi mdi-account-tie"></i>
+            <span>Consultants</span>
+          </a>
+        </li>
+        <li class="nav-item active">
+          <a href="/admin/users/clients" class="nav-link menu-link">
+            <i class="ri-user-line"></i>
+            <span>Clients</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/users/pending-verifications" class="nav-link menu-link">
+            <i class="bx bxs-hourglass"></i>
+            <span>Pending Verifications</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/bookings" class="nav-link menu-link">
+            <i class=" bx bx-calendar"></i>
+            <span>Bookings</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/disputes" class="nav-link menu-link">
+            <i class="bx bx-error-circle"></i>
+            <span>Disputes</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/workshops" class="nav-link menu-link">
+            <i class="bx bx-chalkboard"></i>
+            <span>Workshops</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/promo-codes" class="nav-link menu-link">
+            <i class=" ri-price-tag-3-line"></i>
+            <span>Promo Codes</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="/admin/platform-configs" class="nav-link menu-link">
+            <i class="bx bx-cog"></i>
+            <span>Platform Configurations</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <!-- Sidebar -->
+  </div>
+
+  <div class="sidebar-background"></div>
+</div>
+<!-- Left Sidebar End -->
+<!-- Vertical Overlay-->
+<div class="vertical-overlay"></div>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const links = document.querySelectorAll('.nav-link');
+    links.forEach((link) => {
+      const href = link.getAttribute('href');
+      const path = window.location.pathname;
+
+      const isActive =
+        href === '/admin' ? path === '/admin' : path.startsWith(href);
+
+      if (isActive) link.classList.add('active');
+    });
+  });
+</script>

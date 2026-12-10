@@ -1,0 +1,24 @@
+<div class="modal fade bs-example-modal-center deleteModal" tabindex="-1" role="dialog"
+    aria-labelledby="mySmallModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-5">
+
+                <lord-icon src="https://cdn.lordicon.com/jzinekkv.json"  trigger="loop" delay="2000"
+                    style="width:150px;height:150px">
+                </lord-icon>
+
+                <div class="mt-4">
+                    <h4 class="mb-3">Delete Permanently?</h4>
+                    <p class="text-muted mb-4">This action cannot be undone. The record will be permanently removed.</p>
+                    <div class="hstack gap-2 justify-content-center">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">No</button>
+                        <a href="javascript:void(0);" class="btn btn-danger" id="confirmDeleteBtn">Confirm Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div>
+
+<script src="https://cdn.lordicon.com/lordicon.js"></script>

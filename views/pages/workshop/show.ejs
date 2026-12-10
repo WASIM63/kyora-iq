@@ -1,0 +1,255 @@
+<%- contentFor('HeaderCss') %>
+<style>
+  .workshop-detail-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #878a99;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .workshop-detail-content {
+    font-size: 15px;
+    font-weight: 600;
+    color: #405189;
+  }
+</style>
+
+<%- contentFor('body') %>
+<%
+    // 1. Setup Date Comparison
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const eventDate = new Date(workshop.scheduledAt);
+    const eventDateOnly = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate());
+
+    let statusLabel = "";
+    let statusClass = "";
+    let statusDesc = "";
+
+    if (workshop.status === 'completed') {
+        statusLabel = "COMPLETED";
+        statusClass = "bg-success";
+        statusDesc = "This workshop has already concluded. You can no longer edit the schedule, but you can view the historical data.";
+    } else if (workshop.status === 'cancelled') {
+        statusLabel = "CANCELLED";
+        statusClass = "bg-black";
+        statusDesc = "This workshop has been cancelled.";
+    } else if (eventDateOnly.getTime() === today.getTime()) {
+        statusLabel = "LIVE";
+        statusClass = "bg-danger";
+        statusDesc = "This workshop is scheduled for today! Please ensure all preparations are complete.";
+    } else if (eventDateOnly.getTime() > today.getTime()) {
+        statusLabel = "UPCOMING";
+        statusClass = "bg-warning";
+        statusDesc = "This workshop is scheduled for the future. You can still modify the details and timing as needed.";
+    }
+
+    // 2. Time Formatting Helpers
+    const startTime12 = eventDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const endDate = new Date(eventDate.getTime() + (workshop.durationMinutes || 0) * 60000);
+    const endTime12 = endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+    // 3. Duration formatting (Xh Ym)
+    const durH = Math.floor((workshop.durationMinutes || 0) / 60);
+    const durM = (workshop.durationMinutes || 0) % 60;
+    const durationLabel = durH + "h " + durM + "m";
+
+    const canEdit = workshop.status !== 'completed' && workshop.status !== 'cancelled';
+%>
+
+<div class="row">
+  <div class="col-lg-12">
+    <div class="card mt-n4 mx-n4 border-0 rounded-0 bg-primary-subtle">
+      <div class="card-body pb-0 px-4">
+        <div class="row mb-3">
+          <div class="col-md">
+            <div class="row align-items-center g-3">
+              <div class="col-md-auto">
+                <div class="avatar-md">
+                  <div class="avatar-title bg-white rounded-circle shadow">
+                    <i class="ri-rocket-line text-primary fs-24"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md">
+                <div>
+                  <h4 class="fw-bold"><%= workshop.topic %></h4>
+                  <div class="hstack gap-3 flex-wrap">
+                    <div>
+                      <i class="ri-calendar-event-line align-bottom me-1"></i>
+                      <%= eventDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+                    </div>
+                    <div class="vr"></div>
+                    <div>
+                      <i class="ri-time-line align-bottom me-1"></i>
+                      <span id="js-duration"><%= durationLabel %></span>
+                    </div>
+                    <div class="vr"></div>
+                    <div class="badge rounded-pill <%= statusClass %> fs-12"><%= statusLabel %></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-auto">
+            <div class="hstack gap-1 flex-wrap mt-4 mt-md-0">
+              <% if (canEdit) { %>
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#workshop-modal">
+                <i class="ri-edit-2-line align-bottom me-1"></i> Edit Workshop
+              </button>
+              <% } %>
+              <% if (workshop.meetingLink) { %>
+              <a href="<%= workshop.meetingLink %>" target="_blank" rel="noopener noreferrer" class="btn btn-success">
+                <i class="ri-video-add-line align-bottom me-1"></i> Join Meeting
+              </a>
+              <% } %>
+              <a href="/admin/workshops" class="btn btn-soft-secondary">
+                <i class="ri-arrow-go-back-line align-bottom me-1"></i> Back
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <ul class="nav nav-tabs-custom border-bottom-0" role="tablist">
+          <li class="nav-item">
+            <a class="nav-link active fw-semibold" data-bs-toggle="tab" href="#overview" role="tab">Overview</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="row mt-3">
+  <div class="col-xl-9 col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <div class="text-muted">
+          <h6 class="mb-3 fw-semibold text-uppercase">Workshop Description</h6>
+          <p class="mb-4"><%= workshop.description %></p>
+          <p class="mb-4"><%= statusDesc %></p>
+
+          <div class="pt-3 border-top border-top-dashed mt-4">
+            <div class="row">
+              <div class="col-sm-4">
+                <p class="workshop-detail-label mb-1">Scheduled Date</p>
+                <h5 class="workshop-detail-content">
+                  <%= eventDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+                </h5>
+              </div>
+              <div class="col-sm-4">
+                <p class="workshop-detail-label mb-1">Total Duration</p>
+                <h5 class="workshop-detail-content text-info" id="js-duration-alt"><%= durationLabel %></h5>
+              </div>
+              <div class="col-sm-4">
+                <p class="workshop-detail-label mb-1">Status</p>
+                <span class="badge <%= statusClass %>-subtle <%= statusClass.replace('bg-', 'text-') %>">
+                  <%= statusLabel %>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-lg-4">
+    <div class="card card-animate">
+      <div class="card-header">
+        <h6 class="card-title mb-0">Timing</h6>
+      </div>
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-3">
+          <div class="flex-shrink-0 avatar-xs">
+            <div class="avatar-title bg-success-subtle text-success rounded-circle">
+              <i class="ri-play-circle-fill fs-16"></i>
+            </div>
+          </div>
+          <div class="flex-grow-1 ms-3">
+            <h6 class="mb-1">Start Time</h6>
+            <p class="text-muted mb-0 fw-medium" id="js-start-time"><%= startTime12 %></p>
+          </div>
+        </div>
+        <div class="d-flex align-items-center mb-3">
+          <div class="flex-shrink-0 avatar-xs">
+            <div class="avatar-title bg-danger-subtle text-danger rounded-circle">
+              <i class="ri-stop-circle-fill fs-16"></i>
+            </div>
+          </div>
+          <div class="flex-grow-1 ms-3">
+            <h6 class="mb-1">End Time</h6>
+            <p class="text-muted mb-0 fw-medium" id="js-end-time"><%= endTime12 %></p>
+          </div>
+        </div>
+        <% if (workshop.meetingLink) { %>
+        <div class="d-flex align-items-center">
+          <div class="flex-shrink-0 avatar-xs">
+            <div class="avatar-title bg-info-subtle text-info rounded-circle">
+              <i class="ri-links-line fs-16"></i>
+            </div>
+          </div>
+          <div class="flex-grow-1 ms-3">
+            <h6 class="mb-1">Meeting Link</h6>
+            <p class="text-muted mb-0 fw-medium text-truncate" style="max-width: 180px;">
+              <a href="<%= workshop.meetingLink %>" target="_blank" rel="noopener noreferrer">
+                <%= workshop.meetingLink %>
+              </a>
+            </p>
+          </div>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('./workshop-modal', {
+  isEdit: true,
+  workshop: workshop,
+  formAction: '/admin/workshops/' + workshop.id + '?_method=PATCH',
+  errors: typeof errors !== 'undefined' ? errors : undefined,
+  old: typeof old !== 'undefined' ? old : undefined,
+  formatScheduledAtForPicker: function(d) {
+    const dt = new Date(d);
+    const pad = n => String(n).padStart(2, '0');
+    return pad(dt.getDate()) + '.' + pad(dt.getMonth() + 1) + '.' + String(dt.getFullYear()).slice(-2) + ' ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+  }
+}) %>
+
+<%- contentFor('FooterJs') %>
+
+<!--flatpickr js-->
+<script src="/assets/libs/flatpickr/flatpickr.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    flatpickr('[data-provider="flatpickr"]', {
+      enableTime: true,
+      time_24hr: true,
+      allowInput: true,
+      dateFormat: 'Y-m-d\\TH:i',
+      altInput: true,
+      altFormat: 'd.m.Y H:i',
+      minDate: 'today'
+    });
+  });
+</script>
+
+<!-- prismjs plugin -->
+<script src="/assets/libs/prismjs/prism.js"></script>
+
+<!-- Lord Icon -->
+<script src="https://cdn.lordicon.com/libs/mssddfmo/lord-icon-2.1.0.js"></script>
+
+<!-- Modal Js -->
+<script src="/assets/js/pages/modal.init.js"></script>
+
+<!-- calendar min js -->
+<script src="/assets/libs/fullcalendar/index.global.min.js"></script>
+
+<!-- Calendar init -->
+<script src="/assets/js/pages/calendar.init.js"></script>

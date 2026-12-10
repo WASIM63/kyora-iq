@@ -1,0 +1,214 @@
+<%- contentFor('HeaderCss') %>
+<!--datatable css-->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" />
+<!--datatable responsive css-->
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.2.2/css/buttons.dataTables.min.css">
+<style>
+  div.dt-buttons {
+    float: right;
+    margin-left: 10px;
+  }
+</style>
+
+
+<%- contentFor('body') %>
+
+<div class="row">
+  <div class="col-lg-12">
+    <div class="card">
+      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h5 class="card-title mb-0">
+          <%= title %>
+        </h5>
+        <button type="button" class="btn btn-success add-new-promo-code-btn">
+          <i class="ri-add-line align-bottom me-1"></i> Add New Promo Code(General)
+        </button>
+      </div>
+
+      <div class="card-body">
+        <div class="row g-4 mb-3">
+          <div class="col-sm-auto">
+
+          </div>
+
+        </div>
+        <table id="promo-code-table" class="display table table-bordered dt-responsive" style="width:100%">
+          <thead>
+            <tr>
+              <th>Sr. No.</th>
+              <th>Code</th>
+              <th>Discount (%)</th>
+              <th>Max Use</th>
+              <th>Expires At</th>
+              <th>IsActive</th>
+              <th>Type</th>
+              <th>User</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<%- contentFor('FooterJs') %>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+<!-- Sweet Alerts js -->
+<script src="/assets/libs/sweetalert2/sweetalert2.min.js"></script>
+
+<!-- Sweet alert init js-->
+<script src="/assets/js/pages/sweetalerts.init.js"></script>
+<!--datatable js-->
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.print.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.html5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+
+<script src="/assets/js/pages/datatables.init.js"></script>
+<script src="/assets/js/datatables/promo-code-datatable.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src='/assets/js/get-csrf-token.js'>
+</script>
+
+
+<script>
+  $(document).on('click', '.add-new-promo-code-btn', function(event) {
+    event.preventDefault();
+
+    const today = new Date().toISOString().split('T')[0];
+
+    Swal.fire({
+        title: 'Add Promo Code',
+        html: `
+        <div class="mb-3 text-start">
+          <label class="form-label">Promo Code</label>
+          <input id="swal-code" type="text" class="form-control" placeholder="Enter promo code" maxlength="20" oninput="this.value = this.value.toUpperCase()">
+        </div>
+
+        <div class="mb-3 text-start">
+          <label class="form-label">Discount Percentage (%)</label>
+          <input id="swal-discount" type="number" min="1" max="100" class="form-control">
+        </div>
+
+        <div class="mb-3 text-start">
+          <label class="form-label">Max Use</label>
+          <input id="swal-max-use" type="number" min="1" class="form-control" value="1">
+        </div>
+
+        <div class="mb-3 text-start">
+          <label class="form-label">Expires At</label>
+          <input id="swal-expires-at" type="date" class="form-control" min="${today}">
+        </div>
+      `,
+        showCancelButton: true,
+        confirmButtonText: 'Create',
+        showLoaderOnConfirm: true,
+        customClass: {
+          confirmButton: 'btn btn-primary w-xs me-2',
+          cancelButton: 'btn btn-danger w-xs',
+        },
+        buttonsStyling: false,
+        showCloseButton: true,
+        preConfirm: async () => {
+          const code = $('#swal-code').val().trim();
+          const discountPercentage = Number($('#swal-discount').val());
+          const maxUse = Number($('#swal-max-use').val());
+          const expiresAt = $('#swal-expires-at').val();
+
+          if (!code) {
+            Swal.showValidationMessage('Promo code is required.');
+            return false;
+          }
+
+          if (
+            Number.isNaN(discountPercentage) ||
+            discountPercentage <= 0 ||
+            discountPercentage > 100
+          ) {
+            Swal.showValidationMessage(
+              'Discount percentage must be between 1 and 100.',
+            );
+            return false;
+          }
+
+          if (Number.isNaN(maxUse) || maxUse <= 0) {
+            Swal.showValidationMessage(
+              'Max Use must be 1 or greater.',
+            );
+            return false;
+          }
+
+          if (expiresAt && expiresAt < today) {
+            Swal.showValidationMessage(
+              'Expiry date cannot be in the past.',
+            );
+            return false;
+          }
+
+          const response = await fetch('/admin/promo-codes', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': getCsrfToken(),
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+              },
+              body: JSON.stringify({
+                code,
+                discountPercentage,
+                maxUse,
+                expiresAt: expiresAt || null,
+              }),
+            }).then((result) => result.json())
+            .then((data) => {
+              if (!data.success || data.error) {
+                throw new Error(data.message || 'Failed to create promo code');
+              }
+              Swal.fire({
+                title: 'Success!',
+                text: 'Promo code created successfully.',
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-success',
+                },
+              });
+              $('#promo-code-table').DataTable().ajax.reload(null, false);
+            }).catch((err) => {
+              Swal.fire({
+                title: 'Error!',
+                text: err.message || 'Failed to create promo code',
+                icon: 'error',
+                customClass: {
+                  confirmButton: 'btn btn-danger',
+                },
+              });
+            });
+        },
+      })
+      .catch((err) => {
+        Swal.fire({
+          title: 'Error!',
+          text: err.message || 'Failed to create promo code',
+          icon: 'error',
+          customClass: {
+            confirmButton: 'btn btn-danger',
+          },
+        });
+      })
+  });
+</script>
