@@ -84,3 +84,6 @@ firebase-service-account.json
 
 # session files
 sessions
+
+# Ignore the following files
+postman
