@@ -1,98 +1,438 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Kyora IQ
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-Queue_and_Cache-DC382D?logo=redis&logoColor=white)
+![Stripe](https://img.shields.io/badge/Stripe-Payments-635BFF?logo=stripe&logoColor=white)
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**Kyora IQ** is a full-stack consultant booking platform built with NestJS, TypeORM, EJS, Bootstrap, and PostgreSQL. It connects clients with consultants, manages bookings and payments, supports role-based administration, and provides automated notifications and booking reminders.
 
-## Description
+The repository includes both a REST-style API and server-rendered administration pages.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Highlights
 
-## Project setup
+- Role-based accounts for **clients**, **consultants**, and **administrators**
+- Local, JWT, Firebase, and Google OAuth authentication
+- Consultant profiles, services, categories, skills, rates, and verification workflows
+- Booking lifecycle management, including booking history and completion
+- Stripe payments, payment records, subscriptions, refunds, and webhook handling
+- Promo-code creation and validation
+- Consultant reviews and ratings
+- Dispute submission, attachments, review, and resolution
+- Live and upcoming workshop discovery and registration
+- Admin dashboard with users, payments, disputes, bookings, workshops, and configuration
+- Redis and BullMQ background jobs for email and booking reminders
+- Email verification and password reset through SMTP and EJS templates
+- CSRF protection, request throttling, validation, serialization, and global exception handling
+- Pagination and multi-language UI support
 
-```bash
-$ yarn install
+## System Overview
+
+```mermaid
+flowchart LR
+    Client["Client / Mobile / Web"] --> API["NestJS REST API"]
+    Admin["Admin Browser"] --> SSR["EJS Admin Interface"]
+
+    API --> Auth["Authentication"]
+    API --> Users["Users & Consultants"]
+    API --> Catalog["Categories & Services"]
+    API --> Booking["Bookings"]
+    API --> Payment["Payments & Stripe"]
+    API --> Reviews["Reviews"]
+    API --> Support["Disputes & Notifications"]
+
+    SSR --> AdminApp["Admin Controllers"]
+    AdminApp --> Booking
+    AdminApp --> Users
+    AdminApp --> Support
+
+    Booking --> PostgreSQL["PostgreSQL"]
+    Users --> PostgreSQL
+    Payment --> PostgreSQL
+    Reviews --> PostgreSQL
+    Support --> PostgreSQL
+
+    Auth --> Redis["Redis"]
+    API --> BullMQ["BullMQ Workers"]
+    BullMQ --> Redis
+    BullMQ --> SMTP["SMTP Email"]
+
+    Payment --> Stripe["Stripe"]
+    Auth --> Firebase["Firebase"]
+    Auth --> Google["Google OAuth"]
 ```
 
-## Compile and run the project
+## Technology Stack
 
-```bash
-# development
-$ yarn run start
+### Backend
 
-# watch mode
-$ yarn run start:dev
+- **NestJS 11** - application framework and dependency injection
+- **TypeScript** - primary application language
+- **TypeORM** - PostgreSQL entity and migration management
+- **Passport** - local and JWT authentication strategies
+- **JWT** - API authentication
+- **BullMQ** - background job processing
+- **Redis** - queue storage and verification-token storage
+- **Winston** - application logging
+- **Swagger** - API metadata support
 
-# production mode
-$ yarn run start:prod
+### Frontend and Administration
+
+- **EJS** - server-rendered views
+- **Express layouts** - shared page layouts
+- **Bootstrap 5** - responsive UI components
+- **SCSS** - application styling
+- **Webpack** - asset bundling and production builds
+- **ApexCharts, Chart.js, DataTables, Flatpickr, and other UI libraries**
+
+### External Integrations
+
+- **PostgreSQL** - primary relational database
+- **Stripe** - checkout, subscriptions, webhooks, and payment status
+- **Firebase Admin** - Firebase authentication support
+- **Google OAuth** - social sign-in
+- **Nodemailer** - transactional email
+- **Redis** - jobs and cache-backed workflows
+
+## Core Modules
+
+| Module | Responsibilities |
+|---|---|
+| Auth | Registration, login, logout, password reset, email verification, Firebase login |
+| Users | Client and consultant profiles, blocking, account updates, consultant rates |
+| Bookings | Creation, history, status updates, completion, invoice data, reminders |
+| Categories | Consultation categories and category listings |
+| Payments | Payment records and booking payment processing |
+| Stripe | Checkout and webhook integration |
+| Subscriptions | Client subscription lifecycle |
+| Promo Codes | Promotional discounts and usage limits |
+| Reviews | Consultant ratings and review moderation |
+| Workshops | Workshop scheduling, listings, registration, and administration |
+| Disputes | Dispute creation, attachments, review, and resolution |
+| Notifications | In-app notifications for users |
+| Platform Config | Runtime platform configuration managed by administrators |
+
+## Main Application Areas
+
+### Client API
+
+- Registration and authentication
+- Profile and profile-picture management
+- Consultant discovery and consultant details
+- Booking creation and history
+- Payment processing
+- Promo codes
+- Reviews
+- Disputes
+- Workshops
+- Notifications
+- Subscriptions
+
+### Consultant API
+
+- Consultant profile management
+- Wallet balance and earnings
+- Booking activity and completion
+- Reviews and average ratings
+- Account verification data
+
+### Admin Interface
+
+- Dashboard overview
+- Client and consultant management
+- Consultant approval and rejection
+- Consultant rate management
+- Booking and payment administration
+- Dispute management
+- Workshop management
+- Promo-code management
+- Review moderation
+- Platform configuration
+
+## API and Admin Routes
+
+Public and application routes include:
+
+| Route | Purpose |
+|---|---|
+| `GET /` | API welcome response |
+| `GET /health-check` | Health check |
+| `GET /api/clients/home` | Client dashboard data |
+| `GET /api/consultants/home` | Consultant dashboard data |
+| `GET /api/auth/*` | Authentication and account recovery |
+| `GET|POST|PATCH|DELETE /api/users/*` | User and consultant operations |
+| `GET|POST|PATCH|DELETE /api/bookings/*` | Booking operations |
+| `GET|POST|PATCH|DELETE /api/disputes/*` | Dispute operations |
+| `GET|POST|PATCH|DELETE /api/reviews/*` | Review operations |
+| `GET|POST /api/payments/*` | Payment operations |
+| `GET|POST|DELETE /api/subscriptions/*` | Subscription operations |
+| `GET /api/categories/*` | Category listings |
+| `GET /api/workshops/*` | Workshop listings |
+| `POST /api/stripe/webhook` | Stripe webhook receiver |
+| `GET /admin` | Admin entry point |
+| `/admin/dashboard` | Server-rendered admin dashboard |
+| `/admin/users/*` | User and consultant administration |
+| `/admin/bookings/*` | Booking administration |
+| `/admin/disputes/*` | Dispute administration |
+| `/admin/reviews/*` | Review administration |
+| `/admin/workshops/*` | Workshop administration |
+| `/admin/promo-codes/*` | Promo-code administration |
+| `/admin/platform-configs/*` | Platform configuration |
+
+Routes are finalized by each module's controller and may require a role-specific guard or JWT authentication.
+
+## Project Structure
+
+```text
+kyora-iq/
+├── src/
+│   ├── assets/          # Email templates, fonts, images, JavaScript, SCSS
+│   ├── common/          # Guards, interceptors, filters, middleware, services
+│   ├── config/          # Application, database, and Passport configuration
+│   ├── database/        # TypeORM data source and migrations
+│   ├── modules/         # Domain modules, controllers, entities, and DTOs
+│   ├── utils/           # Logging and shared utility functions
+│   └── main.ts          # NestJS bootstrap and Express/EJS setup
+├── views/               # EJS layouts, partials, admin pages, and modals
+├── public/              # Compiled static assets
+├── test/                # Jest end-to-end test configuration
+├── dbdiagram.dbml       # Database design documentation
+├── webpack.config.js    # Frontend asset build configuration
+└── package.json         # Scripts and dependencies
 ```
 
-## Run tests
+## Prerequisites
+
+Install the following before running the project:
+
+- **Node.js 20 or newer**
+- **Yarn** (recommended because the repository includes `yarn.lock`)
+- **PostgreSQL**
+- **Redis**
+- **SMTP email account**
+- **Stripe account**
+- **Firebase project** for Firebase authentication
+- **Google OAuth credentials** for Google sign-in
+
+## Getting Started
+
+### 1. Clone the repository
 
 ```bash
-# unit tests
-$ yarn run test
-
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
+git clone https://github.com/WASIM63/kyora-iq.git
+cd kyora-iq
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 2. Install dependencies
 
 ```bash
-$ yarn install -g @nestjs/mau
-$ mau deploy
+yarn install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The repository also contains `package-lock.json`, but Yarn is the package manager used by the scripts.
 
-## Resources
+### 3. Configure the environment
 
-Check out a few resources that may come in handy when working with NestJS:
+Create the local environment file from the provided template:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+Copy-Item .env.copy .env
+```
 
-## Support
+On macOS or Linux:
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+cp .env.copy .env
+```
 
-## Stay in touch
+Update `.env` with your real local values:
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```dotenv
+APP_NAME=Kyora IQ
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost
+PORT=3000
+
+DB_CONNECTION=postgres
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=your_database_password
+DB_DATABASE=kyora_db
+
+JWT_SECRET=your_secure_jwt_secret
+JWT_EXPIRES_IN=1d
+SESSION_SECRET=your_secure_session_secret
+X_API_KEY=your_internal_api_key
+
+REDIS_URL=redis://localhost:6379
+
+SMTP_EMAIL=your_email@example.com
+SMTP_PASS=your_smtp_password
+ADMIN_EMAIL=admin@example.com
+
+CLIENT_ID=your_google_oauth_client_id
+CLIENT_SECRET=your_google_oauth_client_secret
+CALLBACK_URL=http://localhost:3000/api/auth/google-callback
+
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+FIREBASE_CLIENT_EMAIL=your_firebase_service_account@example.com
+FIREBASE_PROJECT_ID=your_firebase_project_id
+
+STRIPE_SECRET_KEY=sk_test_your_stripe_key
+STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
+```
+
+Never commit real secrets. `.env` is ignored by Git.
+
+### 4. Create the PostgreSQL database
+
+```sql
+CREATE DATABASE kyora_db;
+```
+
+### 5. Run migrations
+
+```bash
+yarn migration:run
+```
+
+TypeORM migrations are loaded from `src/database/migrations`.
+
+### 6. Start Redis
+
+Run Redis locally or provide a reachable `REDIS_URL`. Redis is required for BullMQ jobs and email verification-token storage.
+
+### 7. Start the development server
+
+```bash
+yarn start:dev
+```
+
+This command runs:
+
+- the NestJS development server with file watching
+- the webpack asset watcher
+
+Open:
+
+- API root: **http://localhost:3000**
+- Health check: **http://localhost:3000/health-check**
+- Admin login: **http://localhost:3000/admin/login**
+
+## Running and Building
+
+| Command | Description |
+|---|---|
+| `yarn start` | Start the NestJS application |
+| `yarn start:dev` | Run API and asset watchers in development |
+| `yarn start:debug` | Start in debug/watch mode |
+| `yarn start:prod` | Build assets and start compiled production output |
+| `yarn build` | Build frontend assets and the NestJS application |
+| `yarn build:assets` | Build production frontend assets |
+| `yarn build:assets:dev` | Watch and build frontend assets |
+| `yarn browser-sync` | Run BrowserSync against the local server |
+
+## Database Operations
+
+| Command | Description |
+|---|---|
+| `yarn migration:generate --name MigrationName` | Generate a migration from entity changes |
+| `yarn migration:run` | Apply pending migrations |
+| `yarn migration:revert` | Revert the latest migration |
+| `yarn migration:create` | Create a migration from the configured script |
+
+Before applying changes:
+
+1. Review the generated migration.
+2. Back up the database.
+3. Confirm the migration includes only the intended schema changes.
+
+The repository also includes `dbdiagram.dbml` as a visual database design reference.
+
+## Testing and Quality
+
+```bash
+# Run unit tests
+yarn test
+
+# Run tests in watch mode
+yarn test:watch
+
+# Generate coverage
+yarn test:cov
+
+# Run end-to-end tests
+yarn test:e2e
+
+# Format source and test TypeScript
+yarn format
+
+# Run ESLint
+yarn lint
+```
+
+The test suite currently includes Jest and Supertest setup. Database and external-service configuration may be required for integration and end-to-end tests.
+
+## Background Jobs
+
+BullMQ processors run inside the NestJS application for:
+
+- Email verification
+- Password-reset email delivery
+- Booking cart reminders at 30 minutes, 6 hours, and 24 hours
+- Promotional follow-up emails
+- In-app booking reminder notifications
+
+Each processor requires the Redis connection defined by `REDIS_URL`.
+
+## Security Considerations
+
+- JWT and role-specific guards protect protected endpoints
+- Session secrets and JWT secrets should be unique in each environment
+- CSRF middleware protects admin requests
+- Request validation strips unknown fields and rejects malformed payloads
+- Global throttling limits requests
+- Passwords and sensitive credentials must not be committed
+- Stripe webhook signatures should be validated with `STRIPE_WEBHOOK_SECRET`
+- Firebase and OAuth credentials should be restricted to the approved application origins
+- Production sessions should use secure cookie settings
+
+## Deployment Notes
+
+For production:
+
+1. Set `APP_ENV=production`.
+2. Set `APP_URL` to the public HTTPS origin.
+3. Build the application with `yarn build`.
+4. Use PostgreSQL and Redis managed by your hosting provider.
+5. Run migrations before or as part of application deployment.
+6. Configure Stripe webhook delivery to `/api/stripe/webhook`.
+7. Configure SMTP, Firebase, and Google OAuth production credentials.
+8. Start the application with `node dist/main`.
+9. Serve compiled assets and configure HTTPS at the reverse proxy or platform level.
+
+## Known Project Status
+
+Kyora IQ is an active application repository. The database design includes some planned areas such as payouts, chat, subscriptions, notifications, and journey automation; the implementation and schema should be checked module by module before production deployment.
+
+## Contributing
+
+Contributions are welcome. For focused changes:
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Follow the existing NestJS module and DTO patterns.
+4. Add or update migrations for schema changes.
+5. Add focused Jest coverage for new behavior.
+6. Run formatting and tests before opening a pull request.
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+This project is marked **UNLICENSED** in `package.json`. All rights are reserved unless a license is explicitly added to the repository.
+
+## Author
+
+Built and maintained by **Wasim Akram Mallick**.
